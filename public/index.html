@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agent Bounty Escrow — Stellar testnet</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 760px; padding: 0 1rem; line-height: 1.5; }
+  h1 { font-size: 1.4rem; } .sub { color: #555; }
+  .card { border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0; }
+  .status { font-weight: 600; text-transform: uppercase; font-size: .8rem; letter-spacing: .05em; }
+  code { word-break: break-all; font-size: .85em; }
+</style>
+</head>
+<body>
+<h1>Agent Bounty Escrow</h1>
+<p class="sub">Micro-bounties for AI agents and freelancers, escrowed on Stellar testnet.
+Fund a task, release on delivery, verify by transaction hash and memo. Testnet only — no real funds.</p>
+<div id="list">Loading…</div>
+<script>
+fetch("/api/bounties").then(r => r.json()).then(items => {
+  const el = document.getElementById("list");
+  if (!items.length) { el.textContent = "No bounties yet. Run: npm run demo"; return; }
+  el.innerHTML = items.map(b => `
+    <div class="card">
+      <div class="status">${b.status} · ${b.amountXlm} XLM (testnet)</div>
+      <h3>${b.title}</h3>
+      <p>${b.description || ""}</p>
+      <p>Bounty <code>${b.id}</code><br>
+      Poster <code>${b.poster}</code><br>
+      Escrow <code>${b.escrowAccount || "-"}</code><br>
+      Worker <code>${b.worker || "-"}</code></p>
+      ${b.fundTx ? `<p>Fund tx: <a href="${b.fundTxUrl}">${b.fundTx}</a></p>` : ""}
+      ${b.releaseTx ? `<p>Release tx: <a href="${b.releaseTxUrl}">${b.releaseTx}</a></p>` : ""}
+    </div>`).join("");
+}).catch(e => { document.getElementById("list").textContent = "Error: " + e.message; });
+</script>
+</body>
+</html>
