@@ -32,6 +32,8 @@ fetch("/api/bounties").then(r => r.json()).then(items => {
       Worker <code>${b.worker || "-"}</code></p>
       ${b.fundTx ? `<p>Fund tx: <a href="${b.fundTxUrl}">${b.fundTx}</a></p>` : ""}
       ${b.releaseTx ? `<p>Release tx: <a href="${b.releaseTxUrl}">${b.releaseTx}</a></p>` : ""}
+      ${b.refundTx ? `<p>Refund tx: <a href="${b.refundTxUrl}">${b.refundTx}</a></p>` : ""}
+      ${b.deadline ? `<p>Deadline: ${b.deadline}</p>` : ""}
     </div>`).join("");
 }).catch(e => { document.getElementById("list").textContent = "Error: " + e.message; });
 </script>

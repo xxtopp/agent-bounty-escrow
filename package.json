@@ -1,7 +1,7 @@
 {
   "name": "agent-bounty-escrow",
-  "version": "0.1.0",
-  "description": "Micro-bounty escrow for AI agents and freelancers on Stellar testnet: fund a task, release on delivery, verify by tx hash and memo.",
+  "version": "0.2.0",
+  "description": "Micro-bounty escrow for AI agents and freelancers on Stellar testnet: fund a task, release on delivery or auto-refund after deadline, verify by tx hash and memo.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -10,7 +10,8 @@
   "scripts": {
     "demo": "node src/cli.js demo",
     "start": "node src/server.js",
-    "test": "node --test test/memo.test.js"
+    "test": "node --test test/memo.test.js test/state.test.js",
+    "demo:refund": "node src/cli.js demo-refund"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^13.3.0"

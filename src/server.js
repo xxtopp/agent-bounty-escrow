@@ -14,6 +14,7 @@ createServer((req, res) => {
       ...b,
       fundTxUrl: b.fundTx ? explorerTxUrl(b.fundTx) : null,
       releaseTxUrl: b.releaseTx ? explorerTxUrl(b.releaseTx) : null,
+      refundTxUrl: b.refundTx ? explorerTxUrl(b.refundTx) : null,
     }));
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify(data, null, 2));

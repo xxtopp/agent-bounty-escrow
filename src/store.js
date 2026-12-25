@@ -21,7 +21,50 @@ export function saveBounties(bounties) {
   writeFileSync(STORE_PATH, JSON.stringify(bounties, null, 2) + "\n");
 }
 
-export function createBounty({ title, description, amountXlm, poster, worker }) {
+// State machine: open -> funded -> released | refunded.
+// released/refunded are terminal: no further transitions, ever.
+export const TRANSITIONS = {
+  open: ["funded"],
+  funded: ["released", "refunded"],
+  released: [],
+  refunded: [],
+};
+
+export function assertTransition(from, to) {
+  if (from === to) return;
+  const allowed = TRANSITIONS[from] || [];
+  if (!allowed.includes(to)) {
+    throw new Error(`Invalid bounty transition: ${from} -> ${to}`);
+  }
+}
+
+/** A funded bounty is refundable once its deadline has passed. */
+export function isExpired(bounty, now = new Date()) {
+  return Boolean(bounty.deadline) && new Date(bounty.deadline) <= now;
+}
+
+export function assertRefundable(bounty, now = new Date()) {
+  if (bounty.status !== "funded") {
+    throw new Error(
+      `Bounty ${bounty.id} is ${bounty.status}, only funded bounties can refund`
+    );
+  }
+  if (!isExpired(bounty, now)) {
+    throw new Error(
+      `Bounty ${bounty.id} deadline ${bounty.deadline} has not passed yet`
+    );
+  }
+}
+
+export function createBounty({
+  title,
+  description,
+  amountXlm,
+  poster,
+  worker,
+  deadline,
+  deadlineHours = 24,
+}) {
   const bounty = {
     id: newBountyId(),
     title,
@@ -33,7 +76,11 @@ export function createBounty({ title, description, amountXlm, poster, worker }) 
     status: "open", // open -> funded -> released | refunded
     fundTx: null,
     releaseTx: null,
+    refundTx: null,
     createdAt: new Date().toISOString(),
+    deadline:
+      deadline ||
+      new Date(Date.now() + deadlineHours * 3600 * 1000).toISOString(),
   };
   const all = loadBounties();
   all.push(bounty);
@@ -45,6 +92,7 @@ export function updateBounty(id, patch) {
   const all = loadBounties();
   const idx = all.findIndex((b) => b.id === id);
   if (idx === -1) throw new Error(`Bounty not found: ${id}`);
+  if (patch.status) assertTransition(all[idx].status, patch.status);
   all[idx] = { ...all[idx], ...patch };
   saveBounties(all);
   return all[idx];

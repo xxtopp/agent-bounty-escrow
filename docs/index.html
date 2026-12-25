@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agent Bounty Escrow — Stellar testnet demo</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+         background:#0b1020; color:#e8ecf6; line-height:1.55; }
+  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: 2rem; margin: 0 0 .4rem; }
+  .sub { color:#a9b4cc; font-size:1.05rem; margin:0 0 1.5rem; }
+  .badge { display:inline-block; border:1px solid #33415e; border-radius:999px;
+           padding:.15rem .7rem; font-size:.8rem; color:#9fd0ff; margin-right:.4rem; }
+  .flow { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; margin:1.5rem 0; }
+  .step { background:#141b31; border:1px solid #263254; border-radius:10px; padding:.6rem .9rem; }
+  .arrow { color:#5f74a3; }
+  .card { background:#111830; border:1px solid #263254; border-radius:14px;
+          padding:1.25rem 1.4rem; margin:1.1rem 0; }
+  .status { font-weight:700; text-transform:uppercase; letter-spacing:.06em; font-size:.8rem; }
+  .released { color:#5eeaa0; } .refunded { color:#ffc46b; }
+  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.86em; word-break:break-all; }
+  a { color:#8fc3ff; }
+  table { width:100%; border-collapse:collapse; margin:.6rem 0; }
+  td { padding:.45rem .4rem; border-top:1px solid #22304f; vertical-align:top; }
+  td:first-child { white-space:nowrap; color:#a9b4cc; width:9.5rem; }
+  pre { background:#0a0f1e; border:1px solid #22304f; border-radius:10px;
+        padding:1rem; overflow-x:auto; }
+  video { width:100%; border-radius:14px; border:1px solid #263254; background:#000; }
+  footer { color:#7c8cab; font-size:.9rem; margin-top:2.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent Bounty Escrow</h1>
+  <p class="sub">Micro-bounties for AI agents and freelancers, escrowed on Stellar.
+  Fund a task, release on delivery — or get an automatic refund after the deadline.
+  Every step is verifiable by transaction hash and memo.</p>
+  <span class="badge">Stellar testnet</span>
+  <span class="badge">No real funds</span>
+  <span class="badge">Open source (MIT)</span>
+
+  <div class="flow">
+    <div class="step"><strong>1 · Create</strong><br>bounty + deadline</div><div class="arrow">→</div>
+    <div class="step"><strong>2 · Fund</strong><br>poster → escrow<br><code>ABE:&lt;id&gt;:fund</code></div><div class="arrow">→</div>
+    <div class="step"><strong>3a · Release</strong><br>escrow → worker<br><code>ABE:&lt;id&gt;:release</code></div>
+    <div class="arrow">or</div>
+    <div class="step"><strong>3b · Refund</strong><br>escrow → poster<br><code>ABE:&lt;id&gt;:refund</code></div>
+  </div>
+
+  <h2>Demo video (under 2 minutes)</h2>
+  <video controls preload="metadata" src="demo.mp4"></video>
+
+  <h2>Verified on Stellar testnet</h2>
+  <p>Real runs from 2026-12-26. Click any hash to inspect it on stellar.expert,
+  or re-read it from Horizon yourself. Amounts are testnet XLM (no value).</p>
+
+  <div class="card">
+    <div class="status released">Released · 10 XLM (testnet)</div>
+    <h3>Verify 20 product links for a cross-border buyer</h3>
+    <p>Bounty <code>2db021</code> — worker delivered, poster approved, escrow released.</p>
+    <table>
+      <tr><td>Fund tx</td><td><a href="https://stellar.expert/explorer/testnet/tx/61c2e42c42604b8d61cbc2ab1d6cfc26cea877e20716ca9b7ed0f55ba0781271"><code>61c2e42c42604b8d61cbc2ab1d6cfc26cea877e20716ca9b7ed0f55ba0781271</code></a><br>memo <code>ABE:2db021:fund</code> · ledger 6442910</td></tr>
+      <tr><td>Release tx</td><td><a href="https://stellar.expert/explorer/testnet/tx/bb234caeaab0cf057f6565aa2f43bbf767f7552b6e3f2ae3c55126433bcc0caa"><code>bb234caeaab0cf057f6565aa2f43bbf767f7552b6e3f2ae3c55126433bcc0caa</code></a><br>memo <code>ABE:2db021:release</code> · ledger 6442911</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="status refunded">Refunded · 10 XLM (testnet)</div>
+    <h3>Translate a product listing (worker goes silent)</h3>
+    <p>Bounty <code>31d11f</code> — no delivery before the deadline, so the escrow
+    refunded the poster. Poster balance after refund: 9,999.99999 testnet XLM
+    (started at 10,000; only network fees were spent). A second refund attempt
+    is rejected: <code>refunded</code> is a terminal state.</p>
+    <table>
+      <tr><td>Fund tx</td><td><a href="https://stellar.expert/explorer/testnet/tx/e45d38075bd212bcdeae7102c3016fa149e578fc4ffd4b44c5edb22366e62071"><code>e45d38075bd212bcdeae7102c3016fa149e578fc4ffd4b44c5edb22366e62071</code></a><br>memo <code>ABE:31d11f:fund</code> · ledger 6442903</td></tr>
+      <tr><td>Refund tx</td><td><a href="https://stellar.expert/explorer/testnet/tx/d6e431e966f9820c17a8794ef88c8668e4b4bacc00ba8c912fb63db896b44940"><code>d6e431e966f9820c17a8794ef88c8668e4b4bacc00ba8c912fb63db896b44940</code></a><br>memo <code>ABE:31d11f:refund</code> · ledger 6442905</td></tr>
+    </table>
+  </div>
+
+  <h2>Run it yourself</h2>
+  <pre>git clone https://github.com/xxtopp/agent-bounty-escrow
+cd agent-bounty-escrow
+npm install
+npm run demo          # fund -&gt; release, verified on Horizon
+npm run demo:refund   # fund -&gt; deadline passes -&gt; refund
+npm test              # memo + state-machine tests
+npm start             # read-only dashboard at http://localhost:3000</pre>
+  <p>Verify a transaction without trusting this page:</p>
+  <pre>curl https://horizon-testnet.stellar.org/transactions/d6e431e966f9820c17a8794ef88c8668e4b4bacc00ba8c912fb63db896b44940</pre>
+
+  <h2>Honest scope</h2>
+  <p>Escrow today is a dedicated Stellar account operated by the poster-side
+  operator, not yet a Soroban contract. This MVP proves the payment flow,
+  deadline refund, and audit trail; trustless custody (Soroban escrow with
+  poster/worker authorization), USDC support, and a dispute flow are the
+  roadmap. Delivery and approval are off-chain. Testnet only — the code
+  refuses non-testnet Horizon endpoints, and secret keys never enter the
+  browser or the repo.</p>
+
+  <footer>
+    Source: <a href="https://github.com/xxtopp/agent-bounty-escrow">github.com/xxtopp/agent-bounty-escrow</a>
+    · Built for Stellar Hacks: Full Orbit · Static demo page with verified
+    testnet transactions (snapshot data, labeled as such).
+  </footer>
+</main>
+</body>
+</html>
